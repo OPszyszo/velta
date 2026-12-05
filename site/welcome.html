@@ -1,1 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELTA Setup</title>
+<!-- Biblioteka ikon Phosphor -->
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<style>
+  /* Reset i podstawy */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    /* Wyłączenie animacji i płynnych przejść */
+    transition: none !important;
+    animation: none !important;
+  }
 
+  body {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Podane tło */
+    background: url('https://img.magnific.com/darmowe-zdjecie/abstrakcyjne-tlo-gradientowe-z-tekstura-ziarna_84443-2838.jpg?semt=ais_hybrid&w=740&q=80') no-repeat center center / cover;
+    color: #e0e0e0;
+  }
+
+  /* Główne okno instalatora */
+  .setup-window {
+    width: 100%;
+    max-width: 600px;
+    /* Ciemne, lekko przezroczyste tło, bez cieni */
+    background-color: rgba(20, 20, 20, 0.92); 
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px; /* Zaokrąglone rogi okna */
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    min-height: 480px;
+  }
+
+  /* Nagłówek i kropki postępu */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .progress-dots {
+    display: flex;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    background-color: #444;
+    border-radius: 50%;
+  }
+
+  .dot.active {
+    background-color: #fff;
+  }
+
+  /* Kroki */
+  .step {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .step.active {
+    display: flex;
+  }
+
+  /* Typografia */
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .white-text {
+    color: #ffffff;
+  }
+
+  .gradient-text {
+    background: linear-gradient(90deg, #00b4ff, #ff3ea5);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  h2 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+
+  p.subtitle {
+    color: #aaa;
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+  }
+
+  /* Lista rozwijana (Wysuwak) */
+  .select-wrapper {
+    margin-top: 10px;
+  }
+
+  select {
+    width: 100%;
+    padding: 12px;
+    background-color: #2a2a2a;
+    color: #fff;
+    border: 1px solid #444;
+    border-radius: 6px; /* Zaokrąglony select */
+    font-size: 1rem;
+    cursor: pointer;
+    outline: none;
+    appearance: none; /* Usuwa domyślny wygląd przeglądarki */
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23FFFFFF%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px top 50%;
+    background-size: 10px auto;
+  }
+
+  select:focus {
+    border-color: #777;
+  }
+
+  /* Opcje (Karty) */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px; /* Zaokrąglone karty */
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .option-card.selected {
+    border-color: #00b4ff;
+    background-color: rgba(0, 180, 255, 0.1);
+  }
+
+  .option-icon {
+    font-size: 1.5rem;
+    color: #aaa;
+    margin-top: 2px;
+  }
+
+  .option-card.selected .option-icon {
+    color: #00b4ff;
+  }
+
+  .option-text {
+    flex: 1;
+  }
+
+  .option-text h3 {
+    font-size: 1rem;
+    color: #fff;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .option-text p {
+    font-size: 0.85rem;
+    color: #999;
+    line-height: 1.4;
+  }
+
+  /* Zaznaczanie (Checkbox / Radio) */
+  .control {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #555;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+
+  .control.checkbox {
+    border-radius: 4px;
+  }
+
+  .control.radio {
+    border-radius: 50%;
+  }
+
+  .option-card.selected .control {
+    border-color: #00b4ff;
+    background-color: #00b4ff;
+  }
+
+  .option-card.selected .control.checkbox::after {
+    content: '';
+    display: block;
+    width: 5px;
+    height: 10px;
+    border: solid #000;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-bottom: 2px;
+  }
+
+  .option-card.selected .control.radio::after {
+    content: '';
+    display: block;
+    width: 8px;
+    height: 8px;
+    background-color: #000;
+    border-radius: 50%;
+  }
+
+  /* Nawigacja i przyciski */
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 24px;
+    gap: 12px;
+  }
+
+  .btn {
+    padding: 12px 24px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px; /* Zaokrąglone przyciski */
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-primary {
+    background-color: #00b4ff; 
+    color: #000;
+    flex: 1;
+  }
+
+  .btn-primary:disabled {
+    background-color: #333;
+    color: #666;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    background-color: transparent;
+    color: #fff;
+    border: 1px solid #444;
+  }
+
+  /* Ostatni krok */
+  .final-step {
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .final-icon {
+    font-size: 4rem;
+    color: #00b4ff;
+    margin-bottom: 16px;
+  }
+
+  .final-step h1 {
+    font-size: 1.8rem;
+    margin-bottom: 12px;
+  }
+
+  .final-step p {
+    color: #aaa;
+    font-size: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="setup-window">
+  
+  <!-- Postęp -->
+  <div class="header">
+    <div></div>
+    <div class="progress-dots" id="progress">
+      <div class="dot active"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <!-- KROK 1: JĘZYK -->
+  <section class="step active" data-step="0">
+    <h1>
+      <span class="white-text" id="t-welcome">Welcome to</span> 
+      <span class="gradient-text">VELTA</span>
+    </h1>
+    <p class="subtitle" id="t-choose-lang">Select your language • Wybierz język</p>
+    
+    <div class="select-wrapper">
+      <select id="lang-select" onchange="setLang(this.value)">
+        <option value="en">English</option>
+        <option value="pl">Polski</option>
+      </select>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-primary" onclick="go(1)" id="t-start-btn">Start</button>
+    </div>
+  </section>
+
+  <!-- KROK 2: FUNKCJE PRZEGLĄDARKI -->
+  <section class="step" data-step="1">
+    <h2 id="t-features-title">Browser options</h2>
+    <p class="subtitle" id="t-features-sub">Select the features you want to enable.</p>
+    
+    <div class="options" id="featureList">
+      <div class="option-card" data-feature="ram">
+        <i class="ph ph-cpu option-icon"></i>
+        <div class="option-text">
+          <h3 id="t-ram-title">RAM BOOSTER</h3>
+          <p id="t-ram-desc">Lower RAM usage for smoother performance.</p>
+        </div>
+        <div class="control checkbox"></div>
+      </div>
+      
+      <div class="option-card" data-feature="tabs">
+        <i class="ph ph-hourglass option-icon"></i>
+        <div class="option-text">
+          <h3 id="t-tabs-title">No usage by not used tabs</h3>
+          <p id="t-tabs-desc">Disables tabs that have not been used for a minute.</p>
+        </div>
+        <div class="control checkbox"></div>
+      </div>
+      
+      <div class="option-card" data-feature="watch">
+        <i class="ph ph-picture-in-picture option-icon"></i>
+        <div class="option-text">
+          <h3 id="t-watch-title">WATCH ON ANOTHER TAB</h3>
+          <p id="t-watch-desc">Video keeps playing in a floating window outside the browser.</p>
+        </div>
+        <div class="control checkbox"></div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="go(-1)" id="t-back-1">Back</button>
+      <button class="btn btn-primary" onclick="go(1)" id="t-next-1">Next</button>
+    </div>
+  </section>
+
+  <!-- KROK 3: AKTUALIZACJE -->
+  <section class="step" data-step="2">
+    <h2 id="t-updates-title">Update preferences</h2>
+    <p class="subtitle" id="t-updates-sub">Choose how VELTA handles updates.</p>
+    
+    <div class="options" id="updateList">
+      <div class="option-card" data-update="always">
+        <i class="ph ph-lightning option-icon"></i>
+        <div class="option-text">
+          <h3 id="t-upd-always-title">Every update</h3>
+          <p id="t-upd-always-desc">Update as soon as a new version is released.</p>
+        </div>
+        <div class="control radio"></div>
+      </div>
+      
+      <div class="option-card" data-update="delay">
+        <i class="ph ph-clock option-icon"></i>
+        <div class="option-text">
+          <h3 id="t-upd-delay-title">Delay</h3>
+          <p id="t-upd-delay-desc">Update a few days after release.</p>
+        </div>
+        <div class="control radio"></div>
+      </div>
+      
+      <div class="option-card" data-update="never">
+        <i class="ph ph-prohibit option-icon"></i>
+        <div class="option-text">
+          <h3 id="t-upd-never-title">No updates</h3>
+          <p id="t-upd-never-desc">Never receive updates, not even patches.</p>
+        </div>
+        <div class="control radio"></div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="go(-1)" id="t-back-2">Back</button>
+      <button class="btn btn-primary" onclick="go(1)" id="t-next-2" disabled>Install</button>
+    </div>
+  </section>
+
+  <!-- KROK 4: KONIEC -->
+  <section class="step final-step" data-step="3">
+    <i class="ph ph-waves final-icon"></i>
+    <h1 class="gradient-text" id="t-final-title">Thank you for installing!</h1>
+    <p id="t-final-sub">Enjoy swimming through the internet.</p>
+    
+    <div class="nav" style="width: 100%;">
+      <!-- Zmieniono na window.close() z fallbackiem -->
+      <button class="btn btn-primary" onclick="closeSetup()" id="t-finish-btn">Finish</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* --- ZAMYKANIE --- */
+function closeSetup() {
+  // Próba zamknięcia okna
+  window.close();
+  
+  // Fallback dla przeglądarek blokujących window.close()
+  setTimeout(() => {
+    window.location.href = 'about:blank';
+  }, 100);
+}
+
+/* --- TŁUMACZENIA --- */
+const i18n = {
+  en: {
+    welcome: "Welcome to",
+    chooseLang: "Select your language",
+    startBtn: "Start",
+    featuresTitle: "Browser options",
+    featuresSub: "Select the features you want to enable.",
+    ramTitle: "RAM BOOSTER",
+    ramDesc: "Lower RAM usage for smoother performance.",
+    tabsTitle: "No usage by not used tabs",
+    tabsDesc: "Disables tabs that have not been used for a minute.",
+    watchTitle: "WATCH ON ANOTHER TAB",
+    watchDesc: "Video keeps playing in a floating window outside the browser.",
+    updatesTitle: "Update preferences",
+    updatesSub: "Choose how VELTA handles updates.",
+    updAlwaysTitle: "Every update",
+    updAlwaysDesc: "Update as soon as a new version is released.",
+    updDelayTitle: "Delay",
+    updDelayDesc: "Update a few days after release.",
+    updNeverTitle: "No updates",
+    updNeverDesc: "Never receive updates, not even patches.",
+    back: "Back",
+    next: "Next",
+    install: "Install",
+    finish: "Finish",
+    finalTitle: "Thank you for installing!",
+    finalSub: "Enjoy swimming through the internet."
+  },
+  pl: {
+    welcome: "Welcome to", 
+    chooseLang: "Wybierz język",
+    startBtn: "Rozpocznij",
+    featuresTitle: "Opcje przeglądarki",
+    featuresSub: "Wybierz funkcje, które chcesz włączyć.",
+    ramTitle: "RAM BOOSTER",
+    ramDesc: "Mniejsze zużywanie RAM-u dla płynniejszego działania.",
+    tabsTitle: "Bez użycia nieużywanych kart",
+    tabsDesc: "Wyłącza karty, które nie były używane od minuty.",
+    watchTitle: "WATCH ON ANOTHER TAB",
+    watchDesc: "Podczas oglądania odtwarzacz wyświetla się poza przeglądarką.",
+    updatesTitle: "Preferencje aktualizacji",
+    updatesSub: "Wybierz, jak VELTA ma obsługiwać aktualizacje.",
+    updAlwaysTitle: "Każda aktualizacja",
+    updAlwaysDesc: "Aktualizuj od razu, gdy pojawi się nowa wersja.",
+    updDelayTitle: "Opóźnienie",
+    updDelayDesc: "Aktualizuj kilka dni po wydaniu.",
+    updNeverTitle: "Żadne aktualizacje",
+    updNeverDesc: "Nie otrzymuj żadnych aktualizacji, nawet łatek.",
+    back: "Wstecz",
+    next: "Dalej",
+    install: "Zainstaluj",
+    finish: "Zakończ",
+    finalTitle: "Dziękujemy za zainstalowanie!",
+    finalSub: "Miłego pływania po internecie."
+  }
+};
+
+let currentLang = 'en';
+let currentStep = 0;
+
+const state = {
+  features: { ram: false, tabs: false, watch: false },
+  updates: null
+};
+
+/* --- FUNKCJE ZMIANY JĘZYKA I INTERFEJSU --- */
+function applyLang() {
+  const t = i18n[currentLang];
+  document.getElementById('t-welcome').textContent = t.welcome;
+  document.getElementById('t-choose-lang').textContent = t.chooseLang;
+  document.getElementById('t-start-btn').textContent = t.startBtn;
+  
+  document.getElementById('t-features-title').textContent = t.featuresTitle;
+  document.getElementById('t-features-sub').textContent = t.featuresSub;
+  document.getElementById('t-ram-title').textContent = t.ramTitle;
+  document.getElementById('t-ram-desc').textContent = t.ramDesc;
+  document.getElementById('t-tabs-title').textContent = t.tabsTitle;
+  document.getElementById('t-tabs-desc').textContent = t.tabsDesc;
+  document.getElementById('t-watch-title').textContent = t.watchTitle;
+  document.getElementById('t-watch-desc').textContent = t.watchDesc;
+  
+  document.getElementById('t-updates-title').textContent = t.updatesTitle;
+  document.getElementById('t-updates-sub').textContent = t.updatesSub;
+  document.getElementById('t-upd-always-title').textContent = t.updAlwaysTitle;
+  document.getElementById('t-upd-always-desc').textContent = t.updAlwaysDesc;
+  document.getElementById('t-upd-delay-title').textContent = t.updDelayTitle;
+  document.getElementById('t-upd-delay-desc').textContent = t.updDelayDesc;
+  document.getElementById('t-upd-never-title').textContent = t.updNeverTitle;
+  document.getElementById('t-upd-never-desc').textContent = t.updNeverDesc;
+  
+  document.getElementById('t-back-1').textContent = t.back;
+  document.getElementById('t-next-1').textContent = t.next;
+  document.getElementById('t-back-2').textContent = t.back;
+  document.getElementById('t-next-2').textContent = t.install;
+  
+  document.getElementById('t-final-title').textContent = t.finalTitle;
+  document.getElementById('t-final-sub').textContent = t.finalSub;
+  document.getElementById('t-finish-btn').textContent = t.finish;
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  applyLang();
+}
+
+/* --- NAWIGACJA --- */
+function go(dir) {
+  const next = currentStep + dir;
+  if (next < 0 || next > 3) return;
+
+  // Zapisujemy wybory przy kliknięciu "Install" (Krok 3 -> 4)
+  if (currentStep === 2 && dir === 1) {
+    if (!state.updates) return; 
+    console.log("VELTA Config saved:", state); // Tu możesz podpiąć zapis do pliku
+  }
+
+  currentStep = next;
+  updateUI();
+}
+
+function updateUI() {
+  // Przełączanie kroków
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.querySelector(`.step[data-step="${currentStep}"]`).classList.add('active');
+
+  // Kropki postępu
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.classList.toggle('active', i === currentStep);
+  });
+
+  // Walidacja przycisku w kroku 3
+  if (currentStep === 2) {
+    document.getElementById('t-next-2').disabled = !state.updates;
+  }
+}
+
+/* --- WYBÓR OPCJI (KROK 2) --- */
+document.querySelectorAll('#featureList .option-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const key = card.dataset.feature;
+    state.features[key] = !state.features[key];
+    card.classList.toggle('selected', state.features[key]);
+  });
+});
+
+/* --- WYBÓR OPCJI (KROK 3) --- */
+document.querySelectorAll('#updateList .option-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('#updateList .option-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.updates = card.dataset.update;
+    
+    // Włączenie przycisku "Install"
+    if (currentStep === 2) {
+      document.getElementById('t-next-2').disabled = false;
+    }
+  });
+});
+
+/* --- INICJALIZACJA --- */
+applyLang();
+updateUI();
+</script>
+</body>
+</html>
