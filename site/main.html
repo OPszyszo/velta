@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nowa karta - VELTA</title>
+<!-- Biblioteka ikon Phosphor -->
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<style>
+  /* Reset i podstawy */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    /* Całkowite wyłączenie animacji i płynnych przejść */
+    transition: none !important;
+    animation: none !important;
+  }
+
+  body {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Tło z poprzedniego kroku */
+    background: url('https://img.magnific.com/darmowe-zdjecie/abstrakcyjne-tlo-gradientowe-z-tekstura-ziarna_84443-2838.jpg?semt=ais_hybrid&w=740&q=80') no-repeat center center / cover;
+    background-color: #1a1a1a; /* Kolor zapasowy */
+    color: #fff;
+  }
+
+  /* Główny kontener */
+  .main-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 650px;
+    padding: 0 20px;
+    margin-top: -10vh; /* Lekkie podniesienie do góry, żeby lepiej wyglądało */
+  }
+
+  /* Napis VELTA */
+  .logo {
+    font-size: 5rem;
+    font-weight: 800;
+    color: #ffffff; /* Czysta biel, bez gradientu */
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+    user-select: none;
+  }
+
+  /* Pasek wyszukiwania */
+  .search-box {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    /* Ciemne, lekko przezroczyste tło, bez efektu szkła */
+    background-color: rgba(20, 20, 20, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    padding: 14px 20px;
+  }
+
+  .search-box:focus-within {
+    border-color: #00b4ff; /* Niebieska ramka po kliknięciu */
+  }
+
+  .search-icon {
+    font-size: 1.4rem;
+    color: #888;
+    margin-right: 12px;
+  }
+
+  .search-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-size: 1.1rem;
+  }
+
+  .search-input::placeholder {
+    color: #777;
+  }
+</style>
+</head>
+<body>
+
+  <div class="main-container">
+    <!-- Biały napis VELTA -->
+    <h1 class="logo">VELTA</h1>
+
+    <!-- Wyszukiwarka -->
+    <div class="search-box">
+      <i class="ph ph-magnifying-glass search-icon"></i>
+      <input 
+        type="text" 
+        id="searchInput" 
+        class="search-input" 
+        placeholder="Szukaj w Google lub wpisz adres URL..." 
+        autocomplete="off"
+        autofocus
+      >
+    </div>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('searchInput');
+
+    // Obsługa wyszukiwania po naciśnięciu Enter
+    searchInput.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') {
+        const query = this.value.trim();
+        if (query) {
+          // Jeśli wpisano adres URL (zaczyna się od http/https lub ma kropkę i nie ma spacji)
+          if (query.includes('.') && !query.includes(' ')) {
+            // Sprawdzenie czy ma już protokół
+            if (query.startsWith('http://') || query.startsWith('https://')) {
+              window.location.href = query;
+            } else {
+              window.location.href = 'https://' + query;
+            }
+          } else {
+            // W przeciwnym razie szukaj w Google
+            window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(query);
+          }
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>
